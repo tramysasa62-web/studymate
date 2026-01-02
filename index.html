@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>StudyMate – Học tập thông minh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --primary: #4f46e5;
+    }
+    body.dark {
+      --bg: #111827;
+      --card: #1f2937;
+      --text: #f9fafb;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      transition: 0.3s;
+    }
+    h1 { text-align: center; }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+    input { background: #e5e7eb; }
+    button {
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+    }
+    button.secondary { background: #10b981; }
+    button.danger { background: #ef4444; }
+    ul { list-style: none; padding: 0; }
+    li {
+      background: #e0e7ff;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 6px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stats { margin-top: 15px; font-size: 14px; }
+    .toggle { float: right; font-size: 13px; cursor: pointer; }
+    .pomodoro { text-align: center; margin-top: 20px; }
+    .time { font-size: 32px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>📚 StudyMate <span class="toggle" onclick="toggleDark()">🌙/☀️</span></h1>
+  <div class="container">
+    <input id="task" placeholder="Môn học / Công việc" />
+    <div class="row">
+      <input id="date" type="date" />
+      <input id="time" type="time" />
+    </div>
+    <button onclick="addTask()">➕ Thêm lịch học</button>
+
+    <ul id="list"></ul>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="pomodoro">
+      <h3>⏳ Pomodoro</h3>
+      <div class="time" id="pomo">25:00</div>
+      <button class="secondary" onclick="startPomodoro()">Bắt đầu</button>
+      <button class="danger" onclick="resetPomodoro()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    const list = document.getElementById('list');
+    const stats = document.getElementById('stats');
+
+    function save() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+    function render() {
+      list.innerHTML = '';
+      tasks.forEach((t, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span><strong>${t.task}</strong><br>${t.date} ${t.time}</span>
+                        <button class='danger' onclick='removeTask(${i})'>Xóa</button>`;
+        list.appendChild(li);
+      });
+      stats.innerHTML = `📊 Tổng số lịch học: <b>${tasks.length}</b>`;
+    }
+
+    function addTask() {
+      const task = taskInput.value;
+      const date = dateInput.value;
+      const time = timeInput.value;
+      if (!task || !date || !time) return alert('Nhập đầy đủ thông tin');
+      tasks.push({ task, date, time });
+      save(); render();
+      taskInput.value = dateInput.value = timeInput.value = '';
+    }
+
+    function removeTask(i) { tasks.splice(i, 1); save(); render(); }
+
+    const taskInput = document.getElementById('task');
+    const dateInput = document.getElementById('date');
+    const timeInput = document.getElementById('time');
+
+    function toggleDark() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('dark', document.body.classList.contains('dark'));
+    }
+    if (localStorage.getItem('dark') === 'true') document.body.classList.add('dark');
+
+    let seconds = 1500, timer;
+    function updatePomo() {
+      const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const s = (seconds % 60).toString().padStart(2, '0');
+      document.getElementById('pomo').innerText = `${m}:${s}`;
+    }
+    function startPomodoro() {
+      if (timer) return;
+      timer = setInterval(() => {
+        if (seconds <= 0) {
+          clearInterval(timer); timer = null;
+          alert('🎉 Hoàn thành 1 Pomodoro!');
+          return;
+        }
+        seconds--; updatePomo();
+      }, 1000);
+    }
+    function resetPomodoro() {
+      clearInterval(timer); timer = null;
+      seconds = 1500; updatePomo();
+    }
+
+    render(); updatePomo();
+  </script>
+</body>
+</html>
